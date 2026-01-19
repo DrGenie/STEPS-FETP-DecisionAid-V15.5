@@ -1,1336 +1,1142 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8" />
-    <title>STEPS Technical Appendix – How the Tool Works</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <style>
-        :root {
-            --color-primary: #004f7c;
-            --color-secondary: #00695c;
-            --color-accent: #f9a825;
-            --color-light-bg: #f5f7fa;
-            --color-border: #dde3ea;
-            --color-text: #243447;
-            --color-muted: #5f6c80;
-            --color-success: #1b5e20;
-            --color-warning: #ef6c00;
-            --color-danger: #b71c1c;
-        }
-        * {
-            box-sizing: border-box;
-        }
-        body {
-            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-            margin: 0;
-            padding: 0;
-            background: #ffffff;
-            color: var(--color-text);
-            line-height: 1.6;
-        }
-        main {
-            max-width: 1100px;
-            margin: 0 auto;
-            padding: 2rem 1.5rem 3rem;
-        }
-        header {
-            margin-bottom: 2rem;
-            padding-bottom: 1rem;
-            border-bottom: 3px solid var(--color-primary);
-        }
-        h1 {
-            font-size: 1.9rem;
-            margin: 0 0 0.5rem;
-            color: var(--color-primary);
-        }
-        h2 {
-            font-size: 1.4rem;
-            margin-top: 1.8rem;
-            margin-bottom: 0.6rem;
-            color: var(--color-secondary);
-        }
-        h3 {
-            font-size: 1.15rem;
-            margin-top: 1.2rem;
-            margin-bottom: 0.4rem;
-            color: var(--color-primary);
-        }
-        h4 {
-            font-size: 1rem;
-            margin-top: 1rem;
-            margin-bottom: 0.3rem;
-            color: var(--color-secondary);
-        }
-        p {
-            margin: 0.4rem 0;
-        }
-        ul, ol {
-            margin-top: 0.3rem;
-            margin-bottom: 0.7rem;
-            padding-left: 1.2rem;
-        }
-        li {
-            margin: 0.2rem 0;
-        }
-        .pill-strip {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 0.5rem;
-            margin: 0.25rem 0 0.75rem;
-        }
-        .pill {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            padding: 0.1rem 0.7rem;
-            border-radius: 999px;
-            font-size: 0.75rem;
-            letter-spacing: 0.03em;
-            text-transform: uppercase;
-            font-weight: 600;
-            border: 1px solid transparent;
-        }
-        .pill-nontech {
-            background: #e3f2fd;
-            color: #0d47a1;
-            border-color: #bbdefb;
-        }
-        .pill-tech {
-            background: #ede7f6;
-            color: #4527a0;
-            border-color: #d1c4e9;
-        }
-        .pill-key {
-            background: #e8f5e9;
-            color: #1b5e20;
-            border-color: #c8e6c9;
-        }
-        .intro-lead {
-            max-width: 900px;
-            font-size: 0.98rem;
-            color: var(--color-muted);
-        }
-        .toc {
-            background: var(--color-light-bg);
-            border-radius: 0.75rem;
-            border: 1px solid var(--color-border);
-            padding: 1rem 1.2rem;
-            margin-bottom: 1.6rem;
-        }
-        .toc h2 {
-            margin-top: 0;
-            margin-bottom: 0.4rem;
-            font-size: 1.15rem;
-            color: var(--color-primary);
-        }
-        .toc ul {
-            margin: 0.2rem 0;
-            padding-left: 1.1rem;
-        }
-        .toc a {
-            text-decoration: none;
-            color: var(--color-primary);
-        }
-        .toc a:hover {
-            text-decoration: underline;
-        }
-        .callout {
-            border-radius: 0.65rem;
-            border: 1px solid var(--color-border);
-            padding: 0.75rem 0.9rem;
-            margin: 0.8rem 0;
-            background: #f9fbff;
-        }
-        .callout-header {
-            font-weight: 600;
-            margin-bottom: 0.25rem;
-            display: flex;
-            align-items: center;
-            gap: 0.35rem;
-            font-size: 0.9rem;
-            color: var(--color-primary);
-        }
-        .callout-header span.icon {
-            font-size: 1rem;
-        }
-        .callout.policy {
-            border-left: 4px solid var(--color-primary);
-        }
-        .callout.note {
-            border-left: 4px solid var(--color-accent);
-        }
-        .callout.warning {
-            border-left: 4px solid var(--color-danger);
-            background: #ffebee;
-        }
-        .callout.success {
-            border-left: 4px solid var(--color-success);
-            background: #e8f5e9;
-        }
-        .badge-tab {
-            display: inline-block;
-            padding: 0.1rem 0.5rem;
-            border-radius: 999px;
-            background: #e0f2f1;
-            color: #004d40;
-            font-size: 0.7rem;
-            font-weight: 600;
-            text-transform: uppercase;
-            letter-spacing: 0.06em;
-            margin-right: 0.3rem;
-        }
-        .badge-step {
-            display: inline-block;
-            padding: 0.1rem 0.4rem;
-            border-radius: 999px;
-            background: #ede7f6;
-            color: #4527a0;
-            font-size: 0.7rem;
-            font-weight: 600;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-            margin-right: 0.3rem;
-        }
-        .highlight-green {
-            background: #e8f5e9;
-            border-radius: 0.35rem;
-            padding: 0.1rem 0.25rem;
-        }
-        .highlight-amber {
-            background: #fff8e1;
-            border-radius: 0.35rem;
-            padding: 0.1rem 0.25rem;
-        }
-        .highlight-red {
-            background: #ffebee;
-            border-radius: 0.35rem;
-            padding: 0.1rem 0.25rem;
-        }
-        .grid-two {
-            display: grid;
-            grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
-            gap: 1.2rem;
-        }
-        .grid-three {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-            gap: 1rem;
-        }
-        .card {
-            border-radius: 0.75rem;
-            border: 1px solid var(--color-border);
-            padding: 0.9rem 1rem;
-            background: #ffffff;
-        }
-        .card h3, .card h4 {
-            margin-top: 0.1rem;
-        }
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            margin: 0.7rem 0 1rem;
-            font-size: 0.9rem;
-        }
-        th, td {
-            border: 1px solid var(--color-border);
-            padding: 0.4rem 0.45rem;
-            text-align: left;
-            vertical-align: top;
-        }
-        th {
-            background: #f4f6fb;
-            font-weight: 600;
-        }
-        tbody tr:nth-child(even) td {
-            background: #fafbfe;
-        }
-        .scenario-label {
-            font-weight: 600;
-        }
-        .scenario-tag {
-            display: inline-block;
-            padding: 0.05rem 0.45rem;
-            border-radius: 999px;
-            font-size: 0.7rem;
-            margin-top: 0.1rem;
-        }
-        .scenario-frontline {
-            background: #e3f2fd;
-            color: #0d47a1;
-        }
-        .scenario-intermediate {
-            background: #e8f5e9;
-            color: #1b5e20;
-        }
-        .scenario-advanced {
-            background: #fff3e0;
-            color: #e65100;
-        }
-        .equation {
-            font-family: "SF Mono", Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
-            font-size: 0.85rem;
-            background: #fafafa;
-            border-radius: 0.4rem;
-            border: 1px solid #e0e0e0;
-            padding: 0.4rem 0.55rem;
-            margin: 0.4rem 0 0.6rem;
-            overflow-x: auto;
-        }
-        .ref-list {
-            font-size: 0.88rem;
-        }
-        .ref-list li {
-            margin-bottom: 0.25rem;
-        }
-        .small {
-            font-size: 0.85rem;
-            color: var(--color-muted);
-        }
-        .inline-kpi {
-            font-weight: 600;
-            color: var(--color-primary);
-        }
-        @media (max-width: 800px) {
-            main {
-                padding: 1.4rem 1rem 2.2rem;
-            }
-            .grid-two {
-                grid-template-columns: minmax(0, 1fr);
-            }
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <title>STEPS – Technical Appendix and User Guidance</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root {
+      --bg-page: #f4f5fb;
+      --bg-card: #ffffff;
+      --border-subtle: #d2d6dc;
+      --border-strong: #b6bed9;
+      --text-main: #111827;
+      --text-muted: #4b5563;
+      --text-soft: #6b7280;
+      --primary: #1f6feb;
+      --primary-soft: #e1ecff;
+      --primary-deep: #1b4f9c;
+      --accent-good: #15803d;
+      --accent-warn: #b45309;
+      --accent-risk: #b91c1c;
+      --chip-bg: #e5e7eb;
+      --shadow-soft: 0 10px 25px rgba(15, 23, 42, 0.08);
+      --radius-card: 18px;
+      --radius-chip: 999px;
+      --radius-pill: 999px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+        Roboto, "Helvetica Neue", Arial, sans-serif;
+      color: var(--text-main);
+      background: radial-gradient(circle at top left, #e0ebff, #f9fafb);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      padding: 24px 12px 32px 12px;
+    }
+
+    .page {
+      max-width: 980px;
+      margin: 0 auto;
+      background: linear-gradient(to bottom, #ffffff 0%, #f9fafb 220px);
+      border-radius: 24px;
+      box-shadow: var(--shadow-soft);
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      overflow: hidden;
+    }
+
+    .page-header {
+      padding: 24px 24px 18px 24px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.35);
+      background:
+        radial-gradient(circle at top left, rgba(49, 102, 255, 0.14), transparent 55%),
+        radial-gradient(circle at top right, rgba(6, 95, 70, 0.12), transparent 58%),
+        #ffffff;
+    }
+
+    .title-kicker {
+      font-size: 12px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--text-soft);
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .page-title {
+      font-size: 24px;
+      line-height: 1.25;
+      margin: 0;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .page-subtitle {
+      margin: 10px 0 0 0;
+      max-width: 720px;
+      font-size: 14px;
+      color: var(--text-soft);
+    }
+
+    .pill-row {
+      margin-top: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      border: 1px solid rgba(148, 163, 184, 0.6);
+      background: rgba(255, 255, 255, 0.88);
+      font-size: 11px;
+      color: var(--text-soft);
+      gap: 6px;
+    }
+
+    .pill strong {
+      color: #0f172a;
+      font-weight: 600;
+    }
+
+    .pill-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--primary);
+    }
+
+    .pill-dot.good {
+      background: var(--accent-good);
+    }
+
+    .pill-dot.warn {
+      background: var(--accent-warn);
+    }
+
+    .pill-dot.risk {
+      background: var(--accent-risk);
+    }
+
+    .content {
+      padding: 18px 24px 26px 24px;
+    }
+
+    @media (max-width: 720px) {
+      .page {
+        border-radius: 0;
+        box-shadow: none;
+        border-left: none;
+        border-right: none;
+      }
+      .page-header {
+        padding: 18px 18px 14px 18px;
+      }
+      .content {
+        padding: 16px 18px 22px 18px;
+      }
+    }
+
+    /* Cards and layout */
+
+    .card {
+      background: var(--bg-card);
+      border-radius: var(--radius-card);
+      border: 1px solid var(--border-subtle);
+      padding: 18px 18px 16px 18px;
+      margin-bottom: 16px;
+    }
+
+    .card.accent {
+      border-color: var(--border-strong);
+      background:
+        radial-gradient(circle at top left, rgba(129, 140, 248, 0.08), transparent 60%),
+        var(--bg-card);
+    }
+
+    .card.muted {
+      background: #f9fafb;
+      border-style: dashed;
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 650;
+      color: #111827;
+    }
+
+    .card-kicker {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
+      color: var(--text-soft);
+      margin-bottom: 2px;
+      font-weight: 600;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 8px;
+      border-radius: var(--radius-chip);
+      background: var(--chip-bg);
+      font-size: 11px;
+      color: var(--text-soft);
+    }
+
+    .chip-label {
+      font-weight: 600;
+      color: #111827;
+    }
+
+    .chip-badge {
+      padding: 1px 6px;
+      border-radius: var(--radius-pill);
+      font-size: 10px;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+
+    .chip-badge.good {
+      background: rgba(22, 163, 74, 0.12);
+      color: var(--accent-good);
+    }
+
+    .chip-badge.warn {
+      background: rgba(234, 88, 12, 0.12);
+      color: var(--accent-warn);
+    }
+
+    .chip-badge.risk {
+      background: rgba(185, 28, 28, 0.12);
+      color: var(--accent-risk);
+    }
+
+    .section-title {
+      margin: 18px 0 10px 0;
+      font-size: 15px;
+      font-weight: 700;
+      color: #111827;
+    }
+
+    .section-number {
+      font-weight: 700;
+      color: var(--primary-deep);
+      margin-right: 4px;
+    }
+
+    p {
+      margin: 4px 0 8px 0;
+      font-size: 13px;
+      line-height: 1.55;
+      color: var(--text-main);
+    }
+
+    p.small {
+      font-size: 12px;
+      color: var(--text-soft);
+    }
+
+    .hint {
+      font-size: 12px;
+      color: var(--text-soft);
+    }
+
+    .note {
+      border-left: 3px solid var(--primary);
+      padding-left: 10px;
+      margin: 6px 0 8px 0;
+      font-size: 12px;
+      color: var(--text-soft);
+    }
+
+    .note.warn {
+      border-color: var(--accent-warn);
+    }
+
+    .note.risk {
+      border-color: var(--accent-risk);
+    }
+
+    .grid-two {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.1fr);
+      gap: 14px;
+      align-items: flex-start;
+    }
+
+    .grid-three {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      align-items: flex-start;
+    }
+
+    @media (max-width: 820px) {
+      .grid-two,
+      .grid-three {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    ul, ol {
+      margin: 4px 0 8px 18px;
+      padding: 0;
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    li {
+      margin-bottom: 3px;
+    }
+
+    .step-list {
+      list-style-type: decimal;
+    }
+
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 4px;
+    }
+
+    .tag {
+      border-radius: 999px;
+      padding: 2px 8px;
+      border: 1px solid rgba(148, 163, 184, 0.8);
+      font-size: 11px;
+      color: var(--text-soft);
+      background: #f9fafb;
+    }
+
+    .tag strong {
+      color: #111827;
+    }
+
+    .table-wrapper {
+      width: 100%;
+      overflow-x: auto;
+      margin: 6px 0 6px 0;
+    }
+
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      font-size: 12px;
+      min-width: 540px;
+    }
+
+    th, td {
+      padding: 6px 8px;
+      border-bottom: 1px solid #e5e7eb;
+      text-align: left;
+    }
+
+    th {
+      background: #f3f4f6;
+      font-weight: 600;
+      color: #374151;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    td.numeric {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 1px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      background: rgba(31, 111, 235, 0.08);
+      color: var(--primary-deep);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .inline-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: #374151;
+    }
+
+    .toc {
+      font-size: 12px;
+      color: var(--text-soft);
+    }
+
+    .toc a {
+      color: var(--primary-deep);
+      text-decoration: none;
+    }
+
+    .toc a:hover {
+      text-decoration: underline;
+    }
+
+    .toc ul {
+      margin-left: 16px;
+    }
+
+    .toc li {
+      margin-bottom: 2px;
+    }
+
+    .code-like {
+      font-family: "SF Mono", ui-monospace, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-size: 11px;
+      background: #f3f4f6;
+      padding: 1px 4px;
+      border-radius: 4px;
+    }
+
+    .section-anchor {
+      scroll-margin-top: 80px;
+    }
+  </style>
 </head>
 <body>
-<main>
-    <header>
-        <h1>STEPS Technical Appendix</h1>
-        <h2>Status quo framing block (new)</h2>
-        <p>
-            STEPS now includes a lightweight <strong>Status quo in India</strong> framing panel on the Introduction tab. This provides
-            short, policy-ready context for converting scenario outputs into a later two-page policy note (benchmark need, implied
-            target workforce, current stock estimate, and programme architecture). Use the <strong>Use in policy note</strong> button to
-            copy a plain-text version to your clipboard. If the clipboard API is unavailable, STEPS opens a simple text box so you
-            can select and copy manually.
+  <div class="page">
+    <header class="page-header">
+      <div>
+        <div class="title-kicker">STEPS TECHNICAL APPENDIX</div>
+        <h1 class="page-title">Using STEPS to plan India’s FETP scale-up</h1>
+        <p class="page-subtitle">
+          This technical appendix explains, in plain language, how the STEPS tool works and how to interpret its results.
+          It is written for FETP leaders, NCDC managers and public health decision-makers who may not have a technical
+          economics background but need to use the tool confidently without additional support.
         </p>
-
-        <div class="pill-strip">
-            <span class="pill pill-nontech">Part A – For decision‑makers &amp; FETP leaders</span>
-            <span class="pill pill-tech">Part B – For technical users</span>
-            <span class="pill pill-key">Companion to the STEPS web tool</span>
+      </div>
+      <div class="pill-row">
+        <div class="pill">
+          <span class="pill-dot"></span>
+          <span><strong>Audience</strong> FETP / NCDC managers</span>
         </div>
-        <p class="intro-lead">
-            This appendix explains, in plain language and then in technical detail, how each tab in the STEPS
-            decision aid works, how key metrics are calculated, and how to interpret results for India&rsquo;s
-            Field Epidemiology Training Programme (FETP) scale‑up.
-        </p>
+        <div class="pill">
+          <span class="pill-dot good"></span>
+          <span><strong>Purpose</strong> Practical planning aid</span>
+        </div>
+        <div class="pill">
+          <span class="pill-dot warn"></span>
+          <span><strong>Use with</strong> STEPS main dashboard</span>
+        </div>
+      </div>
     </header>
 
-    <section class="toc">
-        <h2>Guide to this appendix</h2>
-        <ul>
-            <li><a href="#part-a">Part A – What does STEPS do and how should I read each tab?</a></li>
-            <li><a href="#part-a-tabs">Part A – How do the individual tabs work in practice?</a></li>
-            <li><a href="#part-a-worked">Part A – Three worked example scenarios (Frontline, Intermediate, Advanced)</a></li>
-            <li><a href="#part-a-targets">Part A – How does STEPS relate to India&rsquo;s FETP targets?</a></li>
-            <li><a href="#part-b">Part B – Technical structure, formulas and worked calculations</a></li>
-            <li><a href="#part-b-calcs">Part B – Step‑by‑step computations using the three example scenarios</a></li>
-            <li><a href="#refs">References used for assumptions and targets</a></li>
-        </ul>
-    </section>
-
-    <section id="part-a">
-        <h2>1. What problem does STEPS help you solve?</h2>
+    <main class="content">
+      <!-- Table of contents -->
+      <section class="card muted">
+        <div class="card-header">
+          <div>
+            <div class="card-kicker">How to use this appendix</div>
+            <h2 class="card-title">At a glance</h2>
+          </div>
+          <span class="badge">Overview</span>
+        </div>
         <p>
-            India has already trained roughly <span class="inline-kpi">3,300 field epidemiologists</span> across the
-            Epidemic Intelligence Service (EIS) and FETP streams. The
-            International Health Regulations (IHR, 2005) monitoring framework and the WHO Joint External Evaluation
-            (JEE) use an <span class="inline-kpi">optimal target of one trained field epidemiologist per 200,000 people</span>
-            for workforce development. For a population of about 1.3&nbsp;billion, this implies a long‑run need for
-            around <span class="inline-kpi">6,500 Intermediate or Advanced‑level field epidemiologists</span> in India.<sup>1</sup>
+          STEPS is a decision-support tool. It does not decide for you. Instead, it organises your assumptions about
+          India’s Field Epidemiology Training Programme (FETP), calculates the implications and presents the results in
+          a way that can feed directly into official policy notes, concept papers and investment proposals.
         </p>
         <p>
-            The &ldquo;One India&rdquo; FETP roadmap, launched by NCDC in 2023, sets out a vision to bring all FETP
-            streams under one umbrella and extend field epidemiology coverage to <span class="inline-kpi">all districts
-            by 2030</span>, through a three‑tier cascade from Frontline to Intermediate and Advanced programmes.<sup>2</sup>
+          This appendix is organised so that you can dip into the sections you need. You do not need to read it from
+          start to finish before using the tool.
         </p>
+        <div class="toc">
+          <strong>Sections</strong>
+          <ul>
+            <li><a href="#sec-purpose">A. Purpose, status quo and overall logic</a></li>
+            <li><a href="#sec-workflow">B. Step-by-step workflow for users</a></li>
+            <li><a href="#sec-inputs">C. Inputs: what you tell STEPS</a></li>
+            <li><a href="#sec-baseline">D. Baseline (business as usual) and the Planner tab</a></li>
+            <li><a href="#sec-outputs">E. Core outputs: graduates, costs, benefits and BCR</a></li>
+            <li><a href="#sec-national">F. National simulation and closing the workforce gap</a></li>
+            <li><a href="#sec-scenarios">G. Saved scenarios, Top-5 view and baseline comparisons</a></li>
+            <li><a href="#sec-sensitivity">H. Perceived programme value and sensitivity analysis</a></li>
+            <li><a href="#sec-briefing">I. Policy briefs and Copilot / ChatGPT prompts</a></li>
+            <li><a href="#sec-limits">J. Assumptions, limitations and good practice</a></li>
+          </ul>
+        </div>
+      </section>
 
-        <div class="callout policy">
-            <div class="callout-header">
-                <span class="icon">★</span>
-                <span>STEPS in one sentence</span>
+      <!-- A. Purpose and status quo -->
+      <section id="sec-purpose" class="section-anchor">
+        <h2 class="section-title">
+          <span class="section-number">A.</span>Purpose, status quo and overall logic
+        </h2>
+
+        <div class="card accent">
+          <div class="card-header">
+            <div>
+              <div class="card-kicker">Why STEPS exists</div>
+              <h3 class="card-title">From rules-of-thumb to transparent planning</h3>
             </div>
-            <p>
-                STEPS translates complex training and costing choices into a small set of decision‑ready scenarios
-                showing <span class="highlight-green">value for money</span>, <span class="highlight-amber">feasibility
-                and capacity requirements</span>, and <span class="highlight-red">risks if scale‑up is too fast or under‑resourced</span>.
-            </p>
+            <div class="chip">
+              <span class="chip-label">Design principle</span>
+              <span class="chip-badge good">Transparent</span>
+            </div>
+          </div>
+          <p>
+            The International Health Regulations (IHR) and the Global Field Epidemiology Roadmap use a benchmark of
+            roughly <strong>one trained field epidemiologist per 200,000 population</strong>. For a population of about
+            1.3&nbsp;billion, this implies a long-run need of approximately
+            <strong>6,500 Intermediate/Advanced-level field epidemiologists</strong> for India.
+          </p>
+          <p>
+            India already has a strong FETP architecture under NCDC stewardship, including a two-year EIS / Advanced
+            track, an Intermediate track and a Frontline track. A programme estimate suggests that, across these tiers,
+            around <strong>3,300 field epidemiologists have been trained so far</strong>. This leaves a gap of roughly
+            <strong>3,200 additional Intermediate/Advanced-equivalent graduates</strong> to reach an IHR-consistent
+            workforce level.
+          </p>
+          <p>
+            STEPS is built to help NCDC and partners answer a simple but crucial question:
+          </p>
+          <p class="note">
+            <strong>Central question:</strong> Which combinations of FETP tiers, cohort sizes, numbers of cohorts and
+            training hubs can deliver roughly 3,200 additional Intermediate/Advanced-equivalent graduates by 2030, at
+            reasonable cost and with realistic mentor capacity?
+          </p>
+          <p>
+            The tool organises this question in a structured way. You specify the configuration (for example, how many
+            cohorts per tier, with what size and mentoring model), and STEPS calculates how many graduates this produces,
+            what it costs, and what the indicative epidemiological benefit could be. It also lets you define a
+            <strong>baseline (business as usual)</strong> and compare alternative pathways against that baseline.
+          </p>
         </div>
 
-        <h2>2. How should I move through the STEPS tabs?</h2>
-        <div class="grid-two">
-            <div class="card">
-                <h3><span class="badge-step">Step 1</span>Start with the story and options</h3>
-                <p>
-                    Use the <span class="badge-tab">Introduction</span> and <span class="badge-tab">Attributes and levels</span>
-                    tabs to remind yourself what each tier of FETP does, what levers you can change (mentorship, delivery
-                    mode, qualification, scale), and how these affect stakeholder support and costs.
-                </p>
-                <h3><span class="badge-step">Step 2</span>Set the rules of the game</h3>
-                <p>
-                    On the <span class="badge-tab">Settings</span> tab you set the <em>assumptions</em>: planning
-                    horizon, discount rate, available mentors and sites, and how much value you attach to outbreak
-                    responses and to graduates. These inputs change all tabs downstream.
-                </p>
-                <h3><span class="badge-step">Step 3</span>Configure one scenario</h3>
-                <p>
-                    The <span class="badge-tab">Configuration</span> tab is where you choose a tier (Frontline,
-                    Intermediate, Advanced), mentorship intensity, delivery mode, qualification type, cohort size,
-                    number of cohorts and monthly costs. Clicking <strong>Apply configuration</strong> generates a
-                    full scenario across the tool.
-                </p>
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-kicker">Core idea</div>
+              <h3 class="card-title">What STEPS does in one sentence</h3>
             </div>
-            <div class="card">
-                <h3><span class="badge-step">Step 4</span>Read the results and feasibility</h3>
-                <p>
-                    The <span class="badge-tab">Results</span>, <span class="badge-tab">Costing details</span> and
-                    <span class="badge-tab">National simulation</span> tabs summarise endorsement, perceived programme
-                    value, costs, epidemiological benefits, benefit–cost ratios (BCRs), and whether mentor and site
-                    capacity is adequate.
-                </p>
-                <h3><span class="badge-step">Step 5</span>Stress‑test endorsement and value</h3>
-                <p>
-                    The <span class="badge-tab">Perceived programme value / Sensitivity</span> tab shows how endorsement
-                    and perceived value change when you tweak key attributes. It is built from discrete‑choice experiment
-                    (DCE) results and lets you see which levers matter most.
-                </p>
-                <h3><span class="badge-step">Step 6</span>Save and export scenarios</h3>
-                <p>
-                    The <span class="badge-tab">Saved scenarios</span> tab keeps a running table of your own scenarios
-                    and the model‑generated <strong>Top‑5 recommended scenarios</strong>. The
-                    <span class="badge-tab">Copilot briefing</span> tab generates policy‑ready prompts and text
-                    for reports, and the export buttons produce meeting‑ready PDF/Word/Excel summaries.
-                </p>
-            </div>
+          </div>
+          <p>
+            At its core, STEPS takes your assumptions about the FETP system (sites, cohorts, tier mix, costs and
+            benefits), runs them through a consistent calculation engine and shows you:
+          </p>
+          <ul>
+            <li>How many graduates you get, by tier and in total;</li>
+            <li>What the programme is likely to cost, in economic terms;</li>
+            <li>What indicative epidemiological and “perceived programme value” benefits are implied; and</li>
+            <li>How different options compare to a clearly defined baseline.</li>
+          </ul>
+          <p class="hint">
+            You do not need to know the underlying formulas to use STEPS. The next sections explain how to enter inputs
+            and how to interpret the outputs.
+          </p>
         </div>
-    </section>
+      </section>
 
-    <section id="part-a-tabs">
-        <h2>3. How does each STEPS tab work in practice?</h2>
+      <!-- B. Workflow -->
+      <section id="sec-workflow" class="section-anchor">
+        <h2 class="section-title">
+          <span class="section-number">B.</span>Step-by-step workflow for users
+        </h2>
 
-        <h3>3.1 Introduction tab – What questions does STEPS answer for me?</h3>
-        <p>
-            The Introduction tab answers three questions for senior officials:
-        </p>
-        <ul>
-            <li><strong>Why invest now?</strong> It links FETP scale‑up to India&rsquo;s commitments under IHR (2005),
-                the One India FETP roadmap and health security priorities.</li>
-            <li><strong>What can we change?</strong> It summarises the main levers you can adjust: scale (cohorts and
-                trainees), mentorship intensity, delivery mode, qualification type and cost.</li>
-            <li><strong>What does &ldquo;good&rdquo; look like?</strong> It explains that STEPS does not predict the
-                future, but organises evidence so you can compare <em>packages</em> of options transparently.</li>
-        </ul>
-        <p>
-            The colour cues used in later tabs are introduced here:
-            <span class="highlight-green">green for broadly favourable, feasible options</span>,
-            <span class="highlight-amber">amber where trade‑offs need discussion</span>, and
-            <span class="highlight-red">red where cost or capacity is a serious concern.</span>
-        </p>
-
-        <h3>3.2 Attributes and levels – What levers does the model recognise?</h3>
-        <p>
-            This tab explains, in plain language, each attribute used in the DCE and in the scenario engine:
-        </p>
-        <ul>
-            <li><strong>Programme tier</strong> (Frontline, Intermediate, Advanced) with indicative duration:
-                3, 12 and 24&nbsp;months respectively.</li>
-            <li><strong>Mentorship intensity</strong> (low, medium, high), which drives both quality and the number
-                of trainees each mentor can support.</li>
-            <li><strong>Delivery mode</strong> (fully in‑person, blended), affecting costs and perceived value.</li>
-            <li><strong>Qualification</strong> (certificate vs university qualification), influencing career incentives.</li>
-            <li><strong>Cohort size and number of cohorts</strong>, driving scale, costs and graduates.</li>
-            <li><strong>Mentor support costs and site capacity</strong>, which underpin feasibility.</li>
-        </ul>
-        <p>
-            For each attribute, the tab clarifies how stakeholders in the DCE responded – for example, that higher
-            mentorship and recognised university qualifications generally increased endorsement, but at higher cost.
-        </p>
-
-        <h3>3.3 Settings tab – What assumptions sit behind the numbers?</h3>
-        <p>
-            The Settings tab answers: <strong>&ldquo;Under what economic and capacity assumptions do these scenarios
-            hold?&rdquo;</strong> It is divided into:
-        </p>
-        <ul>
-            <li><strong>Planning horizon and discount rate.</strong> By default, the horizon is set to
-                <span class="highlight-green">1&nbsp;year</span> and the discount rate to <span class="highlight-green">
-                3%</span>. You can extend the horizon if you are planning a multi‑year roadmap, and all net present
-                value (NPV) calculations update automatically.</li>
-            <li><strong>Epidemiological value assumptions.</strong> Defaults specify the completion rate,
-                expected number of outbreak responses per graduate per year, and the indicative monetary value of averted
-                outbreaks. In the current build, the default setting assumes a completion rate of 90% and an expected
-                0.5 outbreak responses per graduate per year, with an indicative value of INR&nbsp;4,000,000 per
-                significant outbreak response (applied across tiers; you can adjust these in the advanced settings).</li>
-            <li><strong>Capacity and costs.</strong> You specify how many mentors and training sites are realistically
-                available nationally, and any base mentor support cost per cohort. These inputs drive the
-                <em>feasibility</em> classification in the capacity panels and the mentor shortfall metrics.</li>
-
-            <li><strong>Cohort capacity constraint (new).</strong> The maximum feasible number of cohorts in the Configuration tab is now
-                constrained by the planning horizon, the selected tier duration, and the number of available training sites/hubs.
-                The tool converts the planning horizon into months and applies:
-                <div class="math-block">max_cohorts = floor((horizon_years × 12 / tier_duration_months) × available_sites)</div>
-                If <em>available sites</em> is blank or invalid, STEPS assumes 1 site. If the user enters cohorts above the maximum,
-                the value is automatically clamped to the maximum and the interface displays a short warning.</li>
-            <li><strong>Live horizon and sites recompute (new).</strong> When you change the planning horizon or the available training sites/hubs, STEPS automatically recomputes the current scenario in the background so that horizon‑dependent outputs (especially the National simulation totals) update immediately. You can still use <strong>Apply configuration</strong> for full recomputation after changing other scenario design parameters.</li>
-
-        </ul>
-
-        <div class="callout note">
-            <div class="callout-header">
-                <span class="icon">ℹ</span>
-                <span>What happens when you change an assumption?</span>
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-kicker">Practical guide</div>
+              <h3 class="card-title">How to use STEPS in five steps</h3>
             </div>
-            <p>
-                Every time you change a setting and apply it, STEPS records this in the session log and recomputes the
-                value, cost, NPV and feasibility metrics for all active and saved scenarios, and for the Top‑5
-                recommended scenarios.
-            </p>
-        </div>
-
-        <h3>3.4 Configuration tab – How do I build a scenario?</h3>
-        <p>
-            The Configuration tab is where you design one &ldquo;policy package&rdquo; at a time. You:
-        </p>
-        <ol>
-            <li>Choose a <strong>programme tier</strong> (Frontline, Intermediate, Advanced).</li>
-            <li>Select <strong>mentorship intensity</strong>, <strong>delivery mode</strong> and
-                <strong>qualification type</strong>.</li>
-            <li>Set <strong>trainees per cohort</strong> and <strong>number of cohorts</strong>.</li>
-            <li>Enter <strong>monthly cost per trainee</strong> and any <strong>mentor support cost per cohort</strong>.</li>
-        </ol>
-        <p>
-            STEPS applies simple logic checks so that the planning horizon, tier duration and number of cohorts remain
-            coherent. For example:
-        </p>
-        <ul>
-            <li>Frontline has a 3‑month duration. With a 1‑year horizon, up to <span class="inline-kpi">4 cohorts</span>
-                are feasible; the default cohorts value reflects this.</li>
-            <li>Intermediate has a 12‑month duration. With a 1‑year horizon, you can only run one full cohort per site
-                at a time.</li>
-            <li>Advanced has a 24‑month duration. If you choose this tier, the planning horizon should be at least
-                2&nbsp;years, and the minimum number of cohorts is constrained accordingly.</li>
-        </ul>
-        <p>
-            After you click <strong>Apply configuration</strong>, the tool generates:
-        </p>
-        <ul>
-            <li>A qualitative message such as <span class="highlight-green">Promising configuration</span> or
-                <span class="highlight-amber">Needs careful discussion</span> or
-                <span class="highlight-red">Challenging configuration</span>, based on endorsement, BCR and whether
-                willingness‑to‑pay (WTP) proxies exceed costs.</li>
-            <li>Mentor and site capacity metrics (required mentors per cohort, required mentors nationally, mentor
-                shortfall).</li>
-            <li>Updated costs, benefits and NPVs used throughout the rest of the tool.</li>
-        </ul>
-
-        <h3>3.5 Results tab – What does &ldquo;endorsement&rdquo; and &ldquo;value&rdquo; actually mean?</h3>
-        <p>
-            The Results tab answers two questions:
-        </p>
-        <ul>
-            <li><strong>How much support is there for this configuration?</strong> Endorsement is the predicted share
-                of stakeholders who would support the option, based on the DCE preference estimates and your selected
-                attribute levels.</li>
-            <li><strong>Is the option good value for money?</strong> Perceived programme value converts stakeholder
-                preferences into an equivalent monetary value using a WTP scale. This is compared with economic costs
-                to compute net benefit and BCR.</li>
-        </ul>
-        <p>
-            The tab also provides a short feasibility summary for each scenario, showing:
-        </p>
-        <ul>
-            <li>Whether the option is <span class="highlight-green">within mentor and site capacity</span> or requires
-                <span class="highlight-red">capacity expansion</span>.</li>
-            <li>Mentor shortfall in absolute numbers.</li>
-            <li>A short narrative linking cost, value and feasibility (for example, &ldquo;Less support and WTP below
-                cost&rdquo; versus &ldquo;Strong value but requires substantial mentor expansion&rdquo;).</li>
-        </ul>
-
-        <h3>3.6 Costing details tab – Where does the money go?</h3>
-        <p>
-            The Costing details tab disaggregates the total economic cost per cohort and nationally into logical
-            components, such as:
-        </p>
-        <ul>
-            <li>Trainee‑related costs (stipends, travel, accommodation where included in the input data).</li>
-            <li>Mentor support costs based on the per‑cohort input and the number of mentors per cohort implied by
-                mentorship intensity.</li>
-            <li>Institutional or university fees, if relevant for degree‑granting variants.</li>
-        </ul>
-        <p>
-            These items sum to the economic cost lines shown in the Results and National simulation tabs, ensuring
-            that figures are internally consistent.
-        </p>
-
-        <h3>3.7 National simulation tab – How does this scale nationally?</h3>
-        <p>
-            Once you are comfortable with one scenario, the National simulation tab helps you ask:
-            <strong>&ldquo;What happens if we run this across India?&rdquo;</strong> It:
-        </p>
-        <ul>
-            <li>Scales costs and benefits to the selected number of cohorts and planning horizon.</li>
-            <li>Reports <strong>required mentors per cohort</strong>, <strong>required mentors nationally</strong>,
-                <strong>available mentors nationally</strong> (from the Settings tab), and the resulting
-                <strong>mentor shortfall</strong>.</li>
-            <li>Summarises feasibility as <span class="highlight-green">Within capacity</span> or
-                <span class="highlight-amber">Requires capacity expansion</span>, with a short explanation.</li>
-        </ul>
-        <p>
-            This panel is particularly useful in policy meetings where decision‑makers are comparing &ldquo;steady‑state&rdquo;
-            options across tiers and mentorship intensities.
-        </p>
-
-        <h3>3.8 Perceived programme value / Sensitivity tab – Which levers move endorsement?</h3>
-        <p>
-            This tab answers:
-            <strong>&ldquo;If we change one feature of the programme, how does support change?&rdquo;</strong>
-        </p>
-        <ul>
-            <li>It shows the baseline endorsement and perceived programme value for the current configuration.</li>
-            <li>It then shows how those numbers change when you vary key attributes (for example, moving from low to
-                high mentorship or from certificate to university qualification), holding other factors constant.</li>
-            <li>Epidemiological benefits are not shown in this sensitivity table, by design, so that you can focus on
-                stakeholder support and perceived value.</li>
-        </ul>
-        <p>
-            This tab is intentionally visual and comparative rather than formula‑heavy; it complements the more
-            detailed costing and NPV information elsewhere.
-        </p>
-
-        <h3>3.9 Copilot briefing tab – How do I turn results into a narrative?</h3>
-        <p>
-            Senior policymakers often ask for slide decks, short briefs or talking points. The Copilot briefing tab
-            automates much of this by generating:
-        </p>
-        <ul>
-            <li>A concise, plain‑language summary of the <strong>current configuration</strong>.</li>
-            <li>A structured description of <strong>your saved scenarios</strong>, including which ones are shortlisted or pinned (pinned scenarios are prioritised in prompt generation).</li>
-            <li>A separate summary of the <strong>Top‑5 recommended scenarios</strong> generated by the model logic
-                (value for money and feasibility), clearly labelled as <em>Recommended scenarios</em>.</li>
-            <li>Ready‑to‑use prompts for Copilot and ChatGPT that combine these scenario descriptions with clear
-                instructions for generating policy briefs, slide packs or more detailed reports.</li>
-        </ul>
-        <p>
-            When you click the buttons:
-        </p>
-        <ul>
-            <li><strong>Copy prompt for Copilot / ChatGPT</strong> – copies a bundled text that includes (i) the existing STEPS interpretation prompt plus scenario JSON, and (ii) a separate two‑page, implementation‑ready policy brief prompt with strict formatting rules (headings and paragraphs only; no bullet points and no em dashes).</li>
-            <li><strong>Download prompts</strong> – downloads the currently generated prompt bundle as a plain‑text file so it can be shared or archived alongside scenario exports.</li>
-            <li><strong>Open Copilot and copy</strong> or <strong>Open ChatGPT and copy</strong> – regenerates the latest prompt bundle, copies it to your clipboard, and opens the relevant service in a new browser tab so you can paste immediately.</li>
-        </ul>
-        <p>
-            If no scenario has been saved, the popup appears in red, explaining that at least one scenario is needed
-            before prompts can be generated. This prevents empty or uninformative reports.
-        </p>
-        <p>
-            The two‑page policy brief prompt is designed for a decision‑ready product. It asks for a three‑part structure: first, a quantified status quo based on STEPS inputs and outputs; second, the government objective and the 2030 gap; third, a benchmark against global best practice with verifiable citations. It then asks for three phased scale‑up pathways (advanced‑focused, intermediate‑focused and balanced), with explicit mentorship pipeline logic.
-        </p>
-
-        <h3>3.10 Saved scenarios tab – How do I compare and export?</h3>
-        <p>
-            The Saved scenarios tab is the &ldquo;control room&rdquo; for decision‑making. It has two main components:
-        </p>
-        <ul>
+          </div>
+          <ol class="step-list">
             <li>
-                <strong>Your saved scenarios.</strong> Every time you save a configuration, it appears in the table with endorsement, perceived programme value, economic cost, epidemiological benefits (where relevant), net benefit, BCR, feasibility status and mentor shortfall. You can mark scenarios as <strong>shortlisted</strong> and you can also <strong>pin</strong> scenarios. Pinned scenarios are prioritised when generating Copilot/ChatGPT prompt bundles and are included first (up to three scenarios) before shortlisted items. For each scenario, the tool stores automatically generated <strong>Enablers</strong> and <strong>Risks</strong>, which are also used in exports and in the Copilot prompts.
+              <strong>Start in the Introduction tab.</strong>
+              Review the status quo text and the overview of tiers and pathways. This sets the context for what the tool
+              assumes by default.
             </li>
             <li>
-                <strong>Top‑5 recommended scenarios.</strong> These are computed independently from the model logic
-                and labelled as <em>Recommended scenarios</em>. They do not replace or overwrite your saved scenarios;
-                they sit alongside them to guide discussions. The Top‑5 panel and associated exports always distinguish
-                between model‑recommended and user‑configured options.
+              <strong>Set programme-level assumptions in the Settings tab.</strong>
+              Specify the number of training hubs (sites), typical completion rates, mentor intensity, unit costs and
+              other parameters that apply across cohorts.
             </li>
-        </ul>
-        <p>
-            Export options include:
-        </p>
-        <ul>
-            <li><strong>Standard export</strong> – a multi‑page PDF or Word document summarising all saved scenarios,
-                enablers, risks and capacity implications.</li>
-            <li><strong>Brief export (two pages)</strong> – a concise PDF or Word summary focused on the Top‑5
-                recommended scenarios and any shortlisted user scenarios, including an <strong>Enablers</strong> box
-                and a <strong>Risks</strong> box auto‑filled from the tool.</li>
-            <li><strong>Top‑5 export</strong> – PDF, Word or Excel exports that contain only the five recommended
-                scenarios for rapid discussion.</li>
-        </ul>
-        <p>
-            The exports are laid out with consistent fonts, spacing and table structure so they can be dropped directly
-            into World Bank or Ministry slide decks and briefing notes.
-        </p>
-    </section>
+            <li>
+              <strong>Configure specific cohorts in the Configuration tab.</strong>
+              Choose the FETP tier (Frontline, Intermediate or Advanced), cohort size, number of cohorts, planning
+              horizon (in years) and related attributes. STEPS checks that the configuration is feasible given course
+              duration and available sites.
+            </li>
+            <li>
+              <strong>Define a baseline in the Planner tab.</strong>
+              Once you have a reasonable “business as usual” configuration, use the Planner tab to capture it as the
+              baseline against which all scale-up options will be compared.
+            </li>
+            <li>
+              <strong>Review results and save scenarios.</strong>
+              Use the Results, National simulation, Saved scenarios, Sensitivity and Copilot tabs to explore the outputs,
+              compare options to the baseline and generate ready-to-use policy text.
+            </li>
+          </ol>
+          <p class="note">
+            You can iterate through these steps many times. The value of STEPS comes from comparing a small set of
+            sensible scenarios, not from searching for a single “perfect” answer.
+          </p>
+        </div>
+      </section>
 
-    <section id="part-a-worked">
-        <h2>4. How do three concrete scenarios look in STEPS?</h2>
-        <p>
-            To make the mechanics tangible, the table below uses three illustrative configurations. For each one we
-            assume, for simplicity, a cohort size of <span class="inline-kpi">35 trainees</span>, and we focus on how
-            mentorship, duration and costs interact. The actual endorsement, value and BCR figures will be generated
-            automatically inside STEPS once you enter the same configurations.
-        </p>
+      <!-- C. Inputs -->
+      <section id="sec-inputs" class="section-anchor">
+        <h2 class="section-title">
+          <span class="section-number">C.</span>Inputs: what you tell STEPS
+        </h2>
 
-        <table>
-            <thead>
-            <tr>
-                <th>Scenario</th>
-                <th>Key design choices</th>
-                <th>Programme scale (illustrative)</th>
-                <th>Mentors required (illustrative)</th>
-                <th>Cost implications (illustrative)</th>
-                <th>High‑level policy message</th>
-            </tr>
-            </thead>
-            <tbody>
-            <tr>
-                <td>
-                    <span class="scenario-label">Option&nbsp;1</span><br />
-                    <span class="scenario-tag scenario-frontline">Frontline – rapid district coverage</span>
-                </td>
-                <td>
-                    Tier: Frontline (3&nbsp;months)<br />
-                    Mentorship: <strong>Medium</strong><br />
-                    Delivery: <strong>Fully in‑person</strong><br />
-                    Qualification: Government and partner certificate<br />
-                    Monthly cost per trainee: <strong>INR 90,000</strong>
-                </td>
-                <td>
-                    Example configuration:<br />
-                    4 cohorts in 1&nbsp;year × 35 trainees = <strong>140 trainees</strong> trained annually per site or network.
-                </td>
-                <td>
-                    Medium mentorship \(\Rightarrow\) about 3.5 fellows per mentor.<br />
-                    Mentors per cohort = ceil(35 / 3.5) = <strong>10 mentors</strong>.<br />
-                    For 4 cohorts, this implies <strong>40 mentor slots</strong> across the year, though the same individuals
-                    may mentor multiple cohorts.
-                </td>
-                <td>
-                    Direct trainee cost per cohort:<br />
-                    35 × 3&nbsp;months × 90,000 = <strong>INR 9.45&nbsp;million</strong> per cohort (excluding mentor support and
-                    institutional overheads). Total annual cost depends on the number of sites and cohorts you implement.
-                </td>
-                <td>
-                    This option is designed to <strong>rapidly strengthen district‑level surveillance and response</strong>.
-                    It does not, on its own, close the Intermediate/Advanced IHR workforce gap, but it can substantially
-                    improve detection and frontline outbreak control.
-                </td>
-            </tr>
-            <tr>
-                <td>
-                    <span class="scenario-label">Option&nbsp;2</span><br />
-                    <span class="scenario-tag scenario-intermediate">Intermediate – district/state backbone</span>
-                </td>
-                <td>
-                    Tier: Intermediate (12&nbsp;months)<br />
-                    Mentorship: <strong>Medium</strong><br />
-                    Delivery: <strong>Fully in‑person</strong><br />
-                    Qualification: University qualification<br />
-                    Monthly cost per trainee: <strong>INR 100,000</strong>
-                </td>
-                <td>
-                    Example configuration:<br />
-                    3 cohorts × 35 trainees = <strong>105 trainees</strong> over a rolling multi‑year programme
-                    in each participating institution or network.
-                </td>
-                <td>
-                    Medium mentorship \(\Rightarrow\) 3.5 fellows per mentor.<br />
-                    Mentors per cohort = ceil(35 / 3.5) = <strong>10 mentors</strong>.<br />
-                    With 3 cohorts overlapping across the year, this implies approximately <strong>30 mentor slots</strong>
-                    per year for this stream.
-                </td>
-                <td>
-                    Direct trainee cost per cohort:<br />
-                    35 × 12&nbsp;months × 100,000 = <strong>INR 42.0&nbsp;million</strong> per cohort.<br />
-                    Adding mentor support and institutional costs yields the full economic cost used in STEPS.
-                </td>
-                <td>
-                    This configuration <strong>directly produces Intermediate‑level field epidemiologists</strong>, who
-                    count towards the IHR 1&nbsp;per&nbsp;200,000 target. It is resource‑intensive but strategically
-                    important for state and regional backbone capacity.
-                </td>
-            </tr>
-            <tr>
-                <td>
-                    <span class="scenario-label">Option&nbsp;3</span><br />
-                    <span class="scenario-tag scenario-advanced">Advanced – national leadership</span>
-                </td>
-                <td>
-                    Tier: Advanced (24&nbsp;months)<br />
-                    Mentorship: <strong>High</strong><br />
-                    Delivery: <strong>Fully in‑person</strong><br />
-                    Qualification: University qualification<br />
-                    Monthly cost per trainee: <strong>INR 120,000</strong>
-                </td>
-                <td>
-                    Example configuration:<br />
-                    2 cohorts × 25 trainees = <strong>50 trainees</strong> in the pipeline at any time, reflecting the
-                    more intensive and specialised nature of Advanced training.
-                </td>
-                <td>
-                    High mentorship \(\Rightarrow\) about 2 fellows per mentor.<br />
-                    Mentors per cohort = ceil(25 / 2) = <strong>13 mentors</strong>.<br />
-                    With 2 cohorts, this implies around <strong>26 mentor slots</strong> per programme cycle, often drawn
-                    from highly experienced national and state leaders.
-                </td>
-                <td>
-                    Direct trainee cost per cohort:<br />
-                    25 × 24&nbsp;months × 120,000 = <strong>INR 72.0&nbsp;million</strong> per cohort, plus mentor support and
-                    institutional overheads.<br />
-                    These numbers emphasise that Advanced programmes must be <strong>carefully targeted</strong>.
-                </td>
-                <td>
-                    Advanced training focuses on <strong>national and multi‑state leadership</strong>, complex outbreak
-                    management and system design. Even modest cohort sizes can have outsized effect on strategic
-                    preparedness and on mentoring capacity for the other tiers.
-                </td>
-            </tr>
-            </tbody>
-        </table>
-
-        <div class="callout policy">
-            <div class="callout-header">
-                <span class="icon">❖</span>
-                <span>What should policymakers take away from these examples?</span>
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-kicker">Key input groups</div>
+              <h3 class="card-title">Settings and Configuration tabs</h3>
             </div>
-            <p>
-                The three options illustrate a basic trade‑off: <span class="highlight-green">Frontline</span> FETP
-                expands coverage quickly at lower cost per trainee but does not fully close the IHR Intermediate/Advanced
-                gap; <span class="highlight-amber">Intermediate</span> builds the district and state backbone; and
-                <span class="highlight-red">Advanced</span> is more expensive and mentor‑intensive but essential for
-                high‑level leadership and for sustaining quality across the cascade.
-            </p>
-            <p>
-                STEPS helps you adjust cohort sizes, numbers and mentorship intensities within each of these options to
-                see which portfolio gives you the best balance of coverage, value for money and feasibility.
-            </p>
-        </div>
-    </section>
-
-    <section id="part-a-targets">
-        <h2>5. How can India move from 3,300 to 6,500 field epidemiologists?</h2>
-        <p>
-            Using the IHR 1&nbsp;per&nbsp;200,000 target and a population of 1.3&nbsp;billion, India&rsquo;s long‑run
-            need is approximately:
-        </p>
-        <div class="equation">
-            Required Intermediate/Advanced epidemiologists = 1,300,000,000 &div; 200,000 = 6,500
-        </div>
-        <p>
-            If we treat 3,300 as the current stock of Intermediate and Advanced‑equivalent epidemiologists, the
-            <strong>additional requirement</strong> is around <span class="inline-kpi">3,200 graduates</span> over the
-            next several years.
-        </p>
-
-        <h3>5.1 An illustrative multi‑year pathway</h3>
-        <p>
-            As an illustration, suppose that between now and 2030 India runs, across a national network of accredited
-            institutions:
-        </p>
-        <ul>
-            <li><strong>10 Intermediate cohorts per year</strong>, each with 35 trainees.</li>
-            <li><strong>6 Advanced cohorts per year</strong>, each with 25 trainees.</li>
-            <li>A completion rate of <strong>90%</strong> for both tiers.</li>
-        </ul>
-        <p>
-            The resulting annual flow of Intermediate/Advanced graduates would be:
-        </p>
-        <div class="equation">
-            Graduates per year = 0.9 × (10 × 35 + 6 × 25) = 0.9 × (350 + 150) = 0.9 × 500 = 450 graduates/year
-        </div>
-        <p>
-            Sustained over seven years, this would yield approximately:
-        </p>
-        <div class="equation">
-            450 × 7 = 3,150 additional Intermediate/Advanced‑level graduates
-        </div>
-        <p>
-            Adding these to the existing stock of about 3,300 would bring India very close to the 6,500 benchmark.
-            The exact configuration can be adjusted inside STEPS to align with budget envelopes, mentor availability
-            and institutional capacity.
-        </p>
-
-        <h3>5.2 What does this imply for mentors?</h3>
-        <p>
-            If Intermediate uses medium mentorship and Advanced uses high mentorship:
-        </p>
-        <ul>
-            <li>Intermediate mentors per cohort: ceil(35 / 3.5) = <strong>10 mentors</strong>.</li>
-            <li>Advanced mentors per cohort: ceil(25 / 2) = <strong>13 mentors</strong>.</li>
-        </ul>
-        <p>
-            At 10 Intermediate and 6 Advanced cohorts per year, this implies:
-        </p>
-        <div class="equation">
-            Mentors required per year (slots) = 10 × 10 + 13 × 6 = 100 + 78 = 178
-        </div>
-        <p>
-            This simple calculation does not yet account for mentors supporting multiple cohorts or for staggered
-            schedules across institutions. STEPS uses the same mentor‑per‑cohort logic but allows you to specify the
-            <strong>available mentor pool</strong> and quickly see whether the proposed scale‑up is within capacity
-            or requires deliberate mentor development.
-        </p>
-
-        <div class="callout success">
-            <div class="callout-header">
-                <span class="icon">✔</span>
-                <span>Using STEPS to test the roadmap</span>
+          </div>
+          <p>
+            STEPS separates information into two main places, mirroring the way FETP is managed in practice:
+          </p>
+          <div class="grid-two">
+            <div>
+              <p class="inline-label">1. Settings tab – system-wide assumptions</p>
+              <p>
+                These are parameters that usually change only when policy changes or budgets are revised.
+              </p>
+              <ul>
+                <li><strong>Available training sites / hubs.</strong> How many locations can host FETP cohorts.</li>
+                <li><strong>Planning horizon (years).</strong> The overall period over which you plan the scale-up.</li>
+                <li><strong>Mentorship level.</strong> For example, low, medium or high mentor intensity, with associated cost.</li>
+                <li><strong>Delivery and qualification model.</strong> In-service, blended learning, university-linked qualification, etc.</li>
+                <li><strong>Completion and attrition rates.</strong> What proportion of enrolled trainees complete the programme.</li>
+                <li><strong>Unit costs.</strong> Approximate costs per trainee, per cohort or per hub, depending on how your data are organised.</li>
+              </ul>
+              <p class="hint">
+                These assumptions are shared across scenarios unless you deliberately change them. This ensures that
+                comparisons are fair.
+              </p>
             </div>
-            <p>
-                In practice, you can set the Intermediate and Advanced configurations in STEPS to match any proposed
-                roadmap, enter realistic mentor and site numbers in the Settings tab, and then use the National
-                simulation and Saved scenarios tabs to see whether the pathway is affordable, feasible and aligned
-                with endorsement patterns from the preference study.
-            </p>
-        </div>
-    </section>
-
-    <section id="part-b">
-        <h2>6. How is STEPS structured for technical users?</h2>
-        <p>
-            Part&nbsp;B sets out the main calculations underpinning the tool. The notation is kept simple to make it
-            easy to translate into other software if needed.
-        </p>
-
-        <h3>6.1 Core configuration variables</h3>
-        <p>
-            For each scenario, STEPS stores:
-        </p>
-        <ul>
-            <li>Tier \(g \in \{\text{frontline}, \text{intermediate}, \text{advanced}\}\).</li>
-            <li>Programme duration in months \(M_g\) (3, 12, 24 respectively).</li>
-            <li>Mentorship intensity \(m \in \{\text{low}, \text{medium}, \text{high}\}\).</li>
-            <li>Trainees per cohort \(T\).</li>
-            <li>Number of cohorts \(C\).</li>
-            <li>Monthly cost per trainee \(c_{\text{trainee}}\).</li>
-            <li>Mentor support cost per cohort \(c_{\text{mentor}}\) (optional, can be zero).</li>
-            <li>Available mentors nationally \(A_{\text{mentor}}\).</li>
-            <li>Planning horizon in years \(H\).</li>
-            <li>Discount rate \(r\) (default 3% per annum).</li>
-        </ul>
-
-        <h3>6.2 Mentor capacity and shortfall</h3>
-        <p>
-            The tool maps mentorship intensity to an implied number of trainees per mentor:
-        </p>
-        <div class="equation">
-            f(m) =
-            \begin{cases}
-            2 & \text{if } m = \text{high} \\
-            3.5 & \text{if } m = \text{medium} \\
-            5 & \text{if } m = \text{low}
-            \end{cases}
-        </div>
-        <p>
-            Given \(T\) trainees per cohort, the required mentors per cohort \(N_{\text{cohort}}\) is:
-        </p>
-        <div class="equation">
-            N_{\text{cohort}} = \left\lceil \dfrac{T}{f(m)} \right\rceil
-        </div>
-        <p>
-            The total mentor requirement for the scenario, ignoring timing overlap detail, is:
-        </p>
-        <div class="equation">
-            N_{\text{total}} = N_{\text{cohort}} \times C
-        </div>
-        <p>
-            and the implied mentor shortfall is:
-        </p>
-        <div class="equation">
-            \text{Shortfall} = \max\bigl(0, N_{\text{total}} - A_{\text{mentor}}\bigr)
-        </div>
-        <p>
-            These quantities feed into the feasibility status and the capacity summaries shown in the National
-            simulation and Results tabs.
-        </p>
-
-        <h3>6.3 Economic costs</h3>
-        <p>
-            Ignoring more detailed cost components, the basic building blocks are:
-        </p>
-        <ul>
-            <li>Direct trainee cost per cohort:
-                <div class="equation">
-                    \text{Cost}_{\text{trainee, cohort}} = T \times M_g \times c_{\text{trainee}}
-                </div>
-            </li>
-            <li>Mentor support cost per cohort:
-                <div class="equation">
-                    \text{Cost}_{\text{mentor, cohort}} = c_{\text{mentor}}
-                </div>
-            </li>
-            <li>Total cost per cohort:
-                <div class="equation">
-                    \text{Cost}_{\text{cohort}} = \text{Cost}_{\text{trainee, cohort}} + \text{Cost}_{\text{mentor, cohort}} + \text{overheads}
-                </div>
-                where &ldquo;overheads&rdquo; include institutional or university‑level costs if they are specified in
-                the input templates.
-            </li>
-            <li>Total cost across cohorts:
-                <div class="equation">
-                    \text{Cost}_{\text{total}} = C \times \text{Cost}_{\text{cohort}}
-                </div>
-            </li>
-        </ul>
-        <p>
-            In the actual STEPS implementation, these costs are further split into sub‑components for reporting, but
-            the core logic follows the same structure.
-        </p>
-
-        <h3>6.4 Epidemiological benefits and net present value</h3>
-        <p>
-            For each tier \(g\), the epidemiological settings specify:
-        </p>
-        <ul>
-            <li>Completion rate \(\pi_g\) (default 0.9 for all tiers).</li>
-            <li>Expected outbreak responses per graduate per year \(\lambda_g\) (default 0.5).</li>
-            <li>Indicative value per outbreak response \(v^{\text{out}}_g\) (default INR&nbsp;4,000,000).</li>
-            <li>Any additional value per graduate \(v^{\text{grad}}_g\) (default 0 unless specified).</li>
-        </ul>
-        <p>
-            The effective number of graduates per cohort is:
-        </p>
-        <div class="equation">
-            G_{\text{cohort}} = \pi_g \times T
-        </div>
-        <p>
-            With \(C\) cohorts, the total graduates are:
-        </p>
-        <div class="equation">
-            G_{\text{total}} = G_{\text{cohort}} \times C
-        </div>
-        <p>
-            The expected number of outbreak responses per year from one cohort is:
-        </p>
-        <div class="equation">
-            \text{Outbreaks}_{\text{per year, cohort}} = G_{\text{cohort}} \times \lambda_g
-        </div>
-        <p>
-            The annualised outbreak benefit per cohort (in nominal terms) is:
-        </p>
-        <div class="equation">
-            B^{\text{out}}_{\text{annual}} = \text{Outbreaks}_{\text{per year, cohort}} \times v^{\text{out}}_g
-        </div>
-        <p>
-            If we assume a constant stream of benefits over \(H\) years with discount rate \(r\), the present value
-            factor is:
-        </p>
-        <div class="equation">
-            \text{PV factor} = \sum_{t=1}^{H} \dfrac{1}{(1 + r)^t}
-        </div>
-        <p>
-            and the present value of outbreak benefits per cohort is:
-        </p>
-        <div class="equation">
-            B^{\text{out}}_{\text{PV, cohort}} = B^{\text{out}}_{\text{annual}} \times \text{PV factor}
-        </div>
-        <p>
-            If there is an additional per‑graduate benefit \(v^{\text{grad}}_g\), the present value of graduate benefits
-            per cohort is:
-        </p>
-        <div class="equation">
-            B^{\text{grad}}_{\text{PV, cohort}} = G_{\text{cohort}} \times v^{\text{grad}}_g
-        </div>
-        <p>
-            The tool also applies an optional cross‑sector multiplier \(k\) (for example to reflect One Health co‑benefits),
-            trimmed to a plausible range (e.g. 0.8–2.0):
-        </p>
-        <div class="equation">
-            B_{\text{epi, cohort}} = k \times \bigl(B^{\text{out}}_{\text{PV, cohort}} + B^{\text{grad}}_{\text{PV, cohort}}\bigr)
-        </div>
-        <p>
-            Multiplying by the number of cohorts gives the total epidemiological benefit for the scenario.
-        </p>
-
-        <h3>6.5 Perceived programme value and endorsement from the DCE</h3>
-        <p>
-            The DCE underlying STEPS estimates preference weights \(\beta_k\) for each attribute level \(x_k\). For
-            a given configuration, a utility index is computed:
-        </p>
-        <div class="equation">
-            U = \beta_0 + \sum_k \beta_k x_k
-        </div>
-        <p>
-            Endorsement is then modelled as a logistic transformation of this utility relative to a reference option:
-        </p>
-        <div class="equation">
-            \text{Endorsement} = \dfrac{1}{1 + e^{-(U - U_{\text{ref}})}}
-        </div>
-        <p>
-            Perceived programme value is obtained by dividing all \(\beta_k\) and \(\beta_0\) by a cost coefficient
-            \(\beta_{\text{cost}}\) to convert utilities into rupee‑equivalent WTP. This WTP is then scaled by the
-            number of trainees and cohorts to express it as an indicative monetary value comparable to economic costs.
-        </p>
-
-        <h3>6.6 Net benefit and benefit–cost ratio</h3>
-        <p>
-            STEPS reports net benefit and BCR in two ways:
-        </p>
-        <ul>
-            <li>Using <strong>perceived programme value</strong> as a WTP‑based monetary benefit proxy.</li>
-            <li>Using <strong>epidemiological benefits</strong> from the outbreak and graduate calculations where these
-                are specified.</li>
-        </ul>
-        <p>
-            For a given definition of benefit \(B\) and total economic cost \(C\):
-        </p>
-        <div class="equation">
-            \text{Net benefit} = B - C
-        </div>
-        <div class="equation">
-            \text{BCR} = \dfrac{B}{C}
-        </div>
-        <p>
-            These metrics are computed at the cohort level and at the national level for the selected number of cohorts
-            and horizon.
-        </p>
-    </section>
-
-    <section id="part-b-calcs">
-        <h2>7. Worked calculations for the three example scenarios</h2>
-        <p>
-            This section walks through the basic computations for the three options introduced in Part&nbsp;A, focusing
-            on quantities that do not depend on the detailed DCE coefficients.
-        </p>
-
-        <h3>7.1 Option&nbsp;1 – Frontline, medium mentorship, certificate, fully in‑person, INR 90,000/month</h3>
-        <p>
-            Assumptions:
-        </p>
-        <ul>
-            <li>Tier: Frontline (\(M_{\text{frontline}} = 3\) months).</li>
-            <li>Mentorship: medium (\(f(m) = 3.5\) trainees per mentor).</li>
-            <li>Trainees per cohort: \(T = 35\).</li>
-            <li>Number of cohorts: \(C = 4\) within a 1‑year horizon.</li>
-            <li>Monthly cost per trainee: \(c_{\text{trainee}} = 90{,}000\) INR.</li>
-            <li>Mentor support cost per cohort: \(c_{\text{mentor}} = 0\) for illustration.</li>
-            <li>Available mentors nationally: \(A_{\text{mentor}} = 200\) (example input).</li>
-        </ul>
-        <p>
-            Calculations:
-        </p>
-        <ul>
-            <li>Mentors per cohort:
-                <div class="equation">
-                    N_{\text{cohort}} = \left\lceil \dfrac{35}{3.5} \right\rceil = \lceil 10 \rceil = 10
-                </div>
-            </li>
-            <li>Total mentors across cohorts:
-                <div class="equation">
-                    N_{\text{total}} = 10 \times 4 = 40
-                </div>
-            </li>
-            <li>Mentor shortfall:
-                <div class="equation">
-                    \text{Shortfall} = \max(0, 40 - 200) = 0
-                </div>
-                implying that under these assumptions the configuration is within mentor capacity.
-            </li>
-            <li>Direct trainee cost per cohort:
-                <div class="equation">
-                    \text{Cost}_{\text{trainee, cohort}} = 35 \times 3 \times 90{,}000 = 9{,}450{,}000\;\text{INR}
-                </div>
-            </li>
-            <li>Total cost across 4 cohorts (ignoring additional overheads):
-                <div class="equation">
-                    \text{Cost}_{\text{total}} = 4 \times 9{,}450{,}000 = 37{,}800{,}000\;\text{INR}
-                </div>
-            </li>
-        </ul>
-        <p>
-            In STEPS, these calculations inform the cost and capacity panels, while the endorsement and perceived value
-            panels use the DCE coefficients to determine whether the configuration is broadly attractive to stakeholders.
-        </p>
-
-        <h3>7.2 Option&nbsp;2 – Intermediate, medium mentorship, university qualification, fully in‑person, INR 100,000/month</h3>
-        <p>
-            Assumptions:
-        </p>
-        <ul>
-            <li>Tier: Intermediate (\(M_{\text{intermediate}} = 12\) months).</li>
-            <li>Mentorship: medium (\(f(m) = 3.5\)).</li>
-            <li>Trainees per cohort: \(T = 35\).</li>
-            <li>Number of cohorts: \(C = 3\) across the planning horizon.</li>
-            <li>Monthly cost per trainee: \(c_{\text{trainee}} = 100{,}000\) INR.</li>
-            <li>Mentor support cost per cohort: \(c_{\text{mentor}} = 0\) for illustration.</li>
-            <li>Completion rate: \(\pi_{\text{intermediate}} = 0.9\).</li>
-            <li>Outbreak responses per graduate per year: \(\lambda_{\text{intermediate}} = 0.5\).</li>
-            <li>Value per outbreak response: \(v^{\text{out}}_{\text{intermediate}} = 4{,}000{,}000\) INR.</li>
-            <li>Planning horizon: \(H = 5\) years for NPV illustration.</li>
-            <li>Discount rate: \(r = 0.03\).</li>
-        </ul>
-        <p>
-            Calculations:
-        </p>
-        <ul>
-            <li>Mentors per cohort:
-                <div class="equation">
-                    N_{\text{cohort}} = \left\lceil \dfrac{35}{3.5} \right\rceil = 10
-                </div>
-            </li>
-            <li>Total mentors across cohorts:
-                <div class="equation">
-                    N_{\text{total}} = 10 \times 3 = 30
-                </div>
-            </li>
-            <li>Direct trainee cost per cohort:
-                <div class="equation">
-                    \text{Cost}_{\text{trainee, cohort}} = 35 \times 12 \times 100{,}000 = 42{,}000{,}000\;\text{INR}
-                </div>
-            </li>
-            <li>Total cost across 3 cohorts (ignoring overheads):
-                <div class="equation">
-                    \text{Cost}_{\text{total}} = 3 \times 42{,}000{,}000 = 126{,}000{,}000\;\text{INR}
-                </div>
-            </li>
-            <li>Graduates per cohort:
-                <div class="equation">
-                    G_{\text{cohort}} = 0.9 \times 35 = 31.5
-                </div>
-                In the tool, this will be rounded to a whole‑number effective graduate count for reporting.
-            </li>
-            <li>Outbreak responses per year per cohort:
-                <div class="equation">
-                    \text{Outbreaks}_{\text{per year, cohort}} = 31.5 \times 0.5 = 15.75
-                </div>
-            </li>
-            <li>Annual outbreak benefit per cohort:
-                <div class="equation">
-                    B^{\text{out}}_{\text{annual}} = 15.75 \times 4{,}000{,}000 = 63{,}000{,}000\;\text{INR}
-                </div>
-            </li>
-            <li>Present value factor over 5 years at 3%:
-                <div class="equation">
-                    \text{PV factor} = \sum_{t=1}^{5} \dfrac{1}{(1 + 0.03)^t} \approx 4.58
-                </div>
-            </li>
-            <li>Outbreak PV per cohort (without cross‑sector multiplier):
-                <div class="equation">
-                    B^{\text{out}}_{\text{PV, cohort}} \approx 63{,}000{,}000 \times 4.58 \approx 288{,}540{,}000\;\text{INR}
-                </div>
-            </li>
-        </ul>
-        <p>
-            In STEPS, this is combined with any specified graduate‑specific value and cross‑sector multipliers, and
-            then compared with the total economic cost to compute net benefit and BCR.
-        </p>
-
-        <h3>7.3 Option&nbsp;3 – Advanced, high mentorship, university qualification, fully in‑person, INR 120,000/month</h3>
-        <p>
-            Assumptions:
-        </p>
-        <ul>
-            <li>Tier: Advanced (\(M_{\text{advanced}} = 24\) months).</li>
-            <li>Mentorship: high (\(f(m) = 2\)).</li>
-            <li>Trainees per cohort: \(T = 25\).</li>
-            <li>Number of cohorts: \(C = 2\).</li>
-            <li>Monthly cost per trainee: \(c_{\text{trainee}} = 120{,}000\) INR.</li>
-            <li>Mentor support cost per cohort: \(c_{\text{mentor}} = 0\) for illustration.</li>
-            <li>Completion rate: \(\pi_{\text{advanced}} = 0.9\).</li>
-            <li>Outbreak responses per graduate per year: \(\lambda_{\text{advanced}} = 0.5\).</li>
-            <li>Value per outbreak response: \(v^{\text{out}}_{\text{advanced}} = 4{,}000{,}000\) INR.</li>
-            <li>Planning horizon: \(H = 5\) years from the point where a steady state of graduates is reached.</li>
-            <li>Discount rate: \(r = 0.03\).</li>
-        </ul>
-        <p>
-            Calculations:
-        </p>
-        <ul>
-            <li>Mentors per cohort:
-                <div class="equation">
-                    N_{\text{cohort}} = \left\lceil \dfrac{25}{2} \right\rceil = 13
-                </div>
-            </li>
-            <li>Total mentors across cohorts:
-                <div class="equation">
-                    N_{\text{total}} = 13 \times 2 = 26
-                </div>
-            </li>
-            <li>Direct trainee cost per cohort:
-                <div class="equation">
-                    \text{Cost}_{\text{trainee, cohort}} = 25 \times 24 \times 120{,}000 = 72{,}000{,}000\;\text{INR}
-                </div>
-            </li>
-            <li>Total direct trainee cost across 2 cohorts:
-                <div class="equation">
-                    \text{Cost}_{\text{total}} = 2 \times 72{,}000{,}000 = 144{,}000{,}000\;\text{INR}
-                </div>
-            </li>
-            <li>Graduates per cohort:
-                <div class="equation">
-                    G_{\text{cohort}} = 0.9 \times 25 = 22.5
-                </div>
-            </li>
-            <li>Outbreaks per year per cohort:
-                <div class="equation">
-                    \text{Outbreaks}_{\text{per year, cohort}} = 22.5 \times 0.5 = 11.25
-                </div>
-            </li>
-            <li>Annual outbreak benefit per cohort:
-                <div class="equation">
-                    B^{\text{out}}_{\text{annual}} = 11.25 \times 4{,}000{,}000 = 45{,}000{,}000\;\text{INR}
-                </div>
-            </li>
-            <li>Outbreak PV per cohort over 5 years at 3%:
-                <div class="equation">
-                    B^{\text{out}}_{\text{PV, cohort}} \approx 45{,}000{,}000 \times 4.58 \approx 206{,}100{,}000\;\text{INR}
-                </div>
-            </li>
-        </ul>
-        <p>
-            These figures show why Advanced training is costly but can still be highly cost‑effective when targeted
-            appropriately, especially once additional leadership and system‑strengthening benefits are taken into
-            account.
-        </p>
-
-        <div class="callout note">
-            <div class="callout-header">
-                <span class="icon">ℹ</span>
-                <span>Using new evidence in STEPS</span>
+            <div>
+              <p class="inline-label">2. Configuration tab – specific cohort choices</p>
+              <p>
+                These are choices about the number and size of cohorts, by tier, for a given planning period.
+              </p>
+              <ul>
+                <li><strong>Tier.</strong> Frontline (≈3&nbsp;months), Intermediate (≈12&nbsp;months) or Advanced/EIS (≈24&nbsp;months).</li>
+                <li><strong>Cohort size.</strong> Typical number of trainees per cohort.</li>
+                <li>
+                  <strong>Number of cohorts per horizon.</strong> How many cohorts you plan to run over the planning horizon,
+                  given course duration and available sites.
+                </li>
+                <li>
+                  <strong>“Per year” interpretation.</strong> In STEPS, the number of cohorts is interpreted together with the
+                  planning horizon and the number of sites. For example, four Frontline cohorts over one year with one site
+                  corresponds to four cohorts per site per year.
+                </li>
+              </ul>
+              <p class="note warn">
+                The tool automatically restricts the maximum number of cohorts based on: (a) course duration,
+                (b) planning horizon in years and (c) number of available sites. This prevents unrealistic configurations,
+                such as more cohorts than can be physically delivered within the time period.
+              </p>
             </div>
-            <p>
-                If new empirical evidence emerges on completion rates, outbreak response frequency or monetary values,
-                these parameters can be updated directly in the Settings tab. The tool will then recalculate all NPVs,
-                net benefits and BCRs without changing the underlying DCE preference structure.
-            </p>
+          </div>
         </div>
-    </section>
+      </section>
 
-    <section id="refs">
-        <h2>8. References for targets and concepts</h2>
-        <ol class="ref-list">
+      <!-- D. Baseline and Planner -->
+      <section id="sec-baseline" class="section-anchor">
+        <h2 class="section-title">
+          <span class="section-number">D.</span>Baseline (business as usual) and the Planner tab
+        </h2>
+
+        <div class="card accent">
+          <div class="card-header">
+            <div>
+              <div class="card-kicker">Counterfactual</div>
+              <h3 class="card-title">What we mean by baseline (business as usual)</h3>
+            </div>
+            <div class="chip">
+              <span class="chip-label">Appraisal standard</span>
+              <span class="chip-badge good">Compare to BAU</span>
+            </div>
+          </div>
+          <p>
+            Every economic appraisal needs a <strong>counterfactual</strong> – a clear description of what would happen
+            if no new programme or scale-up is implemented. In STEPS this is called the
+            <strong>baseline</strong> or <strong>business as usual (BAU)</strong>.
+          </p>
+          <p>
+            In practice, the baseline might be “continue with existing FETP cohorts at current scale and configuration”.
+            STEPS allows you to define this directly from your current settings and configuration.
+          </p>
+          <p class="note">
+            All costs, benefits and net benefits for new pathways should be interpreted as
+            <strong>changes relative to this baseline</strong>, not as absolute numbers in isolation.
+          </p>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-kicker">Planner tab</div>
+              <h3 class="card-title">How to set and use the baseline in STEPS</h3>
+            </div>
+          </div>
+          <div class="grid-two">
+            <div>
+              <p class="inline-label">1. Capturing the baseline</p>
+              <p>
+                Once you have configured a scenario that reflects your understanding of “current practice”, go to the
+                <strong>Planner</strong> tab and click:
+              </p>
+              <ul>
+                <li><strong>“Use current configuration as baseline”.</strong> STEPS runs the current configuration through the engine and stores it as the BAU baseline.</li>
+                <li><strong>“Reset baseline”.</strong> If needed, you can return to an initial default baseline or clear your selection.</li>
+              </ul>
+              <p>
+                The Planner tab then summarises:
+              </p>
+              <ul>
+                <li>Total graduates implied by the baseline over the chosen planning horizon;</li>
+                <li>Total economic cost and indicative epidemiological benefit; and</li>
+                <li>The baseline benefit–cost ratio (BCR).</li>
+              </ul>
+            </div>
+            <div>
+              <p class="inline-label">2. Generating scale-up pathways</p>
+              <p>
+                The Planner tab can also generate three illustrative <strong>scale-up pathways</strong>:
+              </p>
+              <ul>
+                <li>An <strong>advanced-focused</strong> pathway (emphasis on Advanced/EIS output);</li>
+                <li>An <strong>intermediate-focused</strong> pathway; and</li>
+                <li>A <strong>balanced</strong> pathway across tiers.</li>
+              </ul>
+              <p>
+                Each pathway respects the same logical constraints (course durations, planning horizon, available sites)
+                and is saved as a scenario in the <strong>Saved scenarios</strong> tab. You can refine these pathways by
+                adjusting inputs and re-running the Planner.
+              </p>
+              <p class="hint">
+                These pathways are starting points, not final answers. They ensure that any proposed scale-up is always
+                compared back to a clearly defined business-as-usual baseline.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- E. Outputs -->
+      <section id="sec-outputs" class="section-anchor">
+        <h2 class="section-title">
+          <span class="section-number">E.</span>Core outputs: graduates, costs, benefits and BCR
+        </h2>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-kicker">Key indicators</div>
+              <h3 class="card-title">What STEPS calculates for each configuration</h3>
+            </div>
+          </div>
+          <p>
+            Once you apply your settings and configuration, STEPS produces a set of outputs that are reused across the
+            Results, National simulation, Saved scenarios, Sensitivity and Copilot tabs. The main indicators are:
+          </p>
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>Indicator</th>
+                  <th>What it means</th>
+                  <th>How to interpret</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Total graduates</strong></td>
+                  <td>
+                    Number of trainees expected to complete the programme across all cohorts in the planning horizon,
+                    by tier and in total.
+                  </td>
+                  <td>
+                    Helps answer: “Are we moving far enough towards the target of ≈6,500 Intermediate/Advanced-equivalent
+                    field epidemiologists?”
+                  </td>
+                </tr>
+                <tr>
+                  <td><strong>Economic cost</strong></td>
+                  <td>
+                    Approximate economic cost of delivering the programme, including staff time and other resources,
+                    not just direct financial outlays.
+                  </td>
+                  <td>
+                    Used to understand budget requirements and to compare with indicative benefits (for example, BCR and
+                    net benefit).
+                  </td>
+                </tr>
+                <tr>
+                  <td><strong>Epidemiological benefit</strong></td>
+                  <td>
+                    A monetised estimate of health benefits associated with improved detection and response capacity.
+                    This is an indicative value, based on assumptions about avoided outbreaks and improved outcomes.
+                  </td>
+                  <td>
+                    Should be interpreted as a planning-level yardstick, not as a precise prediction. It is most useful
+                    when comparing scenarios that differ only in configuration.
+                  </td>
+                </tr>
+                <tr>
+                  <td><strong>Perceived programme value</strong></td>
+                  <td>
+                    An estimate of how trainees, mentors or stakeholders might value the programme, based on stated
+                    preferences (for example, willingness-to-pay–style responses). It is not a real payment.
+                  </td>
+                  <td>
+                    Supports narratives about perceived value and acceptability. It can be compared with economic cost
+                    but should not be double-counted with epidemiological benefits.
+                  </td>
+                </tr>
+                <tr>
+                  <td><strong>Net benefit</strong></td>
+                  <td>
+                    The difference between total benefits (usually epidemiological benefits) and total economic cost:
+                    <span class="code-like">Net benefit = Benefits − Costs</span>.
+                  </td>
+                  <td>
+                    If net benefit is positive, the scenario is considered beneficial overall under the given assumptions.
+                    Comparing net benefit across scenarios is often more informative than looking at cost or benefit alone.
+                  </td>
+                </tr>
+                <tr>
+                  <td><strong>Benefit–cost ratio (BCR)</strong></td>
+                  <td>
+                    The ratio of total benefits to total costs:
+                    <span class="code-like">BCR = Benefits / Costs</span>.
+                  </td>
+                  <td>
+                    A BCR greater than 1 means benefits exceed costs. When comparing multiple options, a higher BCR
+                    suggests better value for money, given the same type of benefits.
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="note">
+            For incremental analysis, STEPS also calculates <strong>ΔCost</strong>, <strong>ΔBenefit</strong>,
+            <strong>ΔNet</strong> and an <strong>incremental BCR</strong> relative to the baseline. These are particularly
+            important for policy briefs and high-level decision-making.
+          </p>
+        </div>
+      </section>
+
+      <!-- F. National simulation -->
+      <section id="sec-national" class="section-anchor">
+        <h2 class="section-title">
+          <span class="section-number">F.</span>National simulation and closing the workforce gap
+        </h2>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-kicker">National view</div>
+              <h3 class="card-title">How the National simulation tab should be read</h3>
+            </div>
+          </div>
+          <p>
+            The <strong>National simulation</strong> tab translates your configuration into a national-level story. It
+            shows how many graduates are produced, what the economic cost and epidemiological benefits look like, and how
+            these values compare to the business-as-usual baseline.
+          </p>
+          <div class="grid-two">
+            <div>
+              <p class="inline-label">1. Direct scenario results</p>
+              <p>
+                The main panel shows the results for the <strong>current configuration</strong>:
+              </p>
+              <ul>
+                <li>Total graduates by tier and in aggregate;</li>
+                <li>Economic costs and epidemiological benefits for all cohorts over the horizon; and</li>
+                <li>Net benefit and benefit–cost ratios.</li>
+              </ul>
+              <p class="hint">
+                These values should be read as the consequences of implementing the scenario as configured, assuming the
+                inputs are accurate.
+              </p>
+            </div>
+            <div>
+              <p class="inline-label">2. Comparison with baseline</p>
+              <p>
+                Below the main results, STEPS presents a <strong>baseline comparison panel</strong> that shows:
+              </p>
+              <ul>
+                <li>Baseline vs scenario costs and benefits;</li>
+                <li>Differences (ΔCost, ΔBenefit, ΔNet); and</li>
+                <li>Incremental BCR where the change in cost is positive.</li>
+              </ul>
+              <p class="note">
+                This panel answers the question:
+                <strong>“Compared with business as usual, what happens to cost, health benefits and value for money if we
+                implement this scenario?”</strong>
+              </p>
+              <p class="hint">
+                If the change in cost (ΔCost) is zero or negative, the incremental BCR is flagged as “not defined”, and
+                you should rely on ΔNet and the qualitative story instead.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- G. Saved scenarios -->
+      <section id="sec-scenarios" class="section-anchor">
+        <h2 class="section-title">
+          <span class="section-number">G.</span>Saved scenarios, Top-5 view and baseline comparisons
+        </h2>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-kicker">Scenario management</div>
+              <h3 class="card-title">How to use the Saved scenarios tab effectively</h3>
+            </div>
+          </div>
+          <p>
+            The <strong>Saved scenarios</strong> tab allows you to keep track of different configurations you consider
+            serious candidates. For example, you might save:
+          </p>
+          <ul>
+            <li>An “Intermediate-heavy” option emphasising district-level capacity;</li>
+            <li>An “Advanced-heavy” option emphasising high-level outbreak leadership; and</li>
+            <li>A “Balanced” option that combines both.</li>
+          </ul>
+          <p>
+            Each saved scenario stores the full configuration and the corresponding results (costs, benefits, graduates,
+            etc.). You can:
+          </p>
+          <ul>
+            <li><strong>Pin</strong> scenarios that you want to prioritise in policy briefs;</li>
+            <li><strong>Shortlist</strong> scenarios that deserve further discussion; and</li>
+            <li><strong>Delete</strong> scenarios that are no longer relevant.</li>
+          </ul>
+        </div>
+
+        <div class="card muted">
+          <div class="card-header">
+            <div>
+              <div class="card-kicker">Comparative insight</div>
+              <h3 class="card-title">Baseline comparison table for saved scenarios</h3>
+            </div>
+          </div>
+          <p>
+            Within the Saved scenarios tab, STEPS provides a <strong>baseline comparison table</strong>. For each saved
+            scenario, the table shows:
+          </p>
+          <ul>
+            <li>Baseline cost vs scenario cost and the difference (ΔCost);</li>
+            <li>Baseline benefit vs scenario benefit and the difference (ΔBenefit);</li>
+            <li>Difference in net benefit (ΔNet); and</li>
+            <li>Incremental BCR where ΔCost is positive.</li>
+          </ul>
+          <p class="note">
+            This table is particularly useful when preparing for senior-level meetings. It allows you to say, for example:
+            “Compared with business as usual, Pathway&nbsp;A costs an additional INR&nbsp;X but generates INR&nbsp;Y in
+            additional epidemiological benefit and increases net benefit by INR&nbsp;Z.”
+          </p>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-kicker">Top-5 panel</div>
+              <h3 class="card-title">Using the Top-5 scenarios view</h3>
+            </div>
+          </div>
+          <p>
+            The Top-5 panel in the main dashboard highlights a small set of scenarios based on simple criteria (for
+            example, highest net benefit or highest BCR among feasible options). This is not a definitive ranking, but
+            it helps focus attention on a manageable set of candidates.
+          </p>
+          <p class="hint">
+            When preparing a briefing, it is usually best to select one or two lead scenarios, plus the baseline, rather
+            than presenting many options at once.
+          </p>
+        </div>
+      </section>
+
+      <!-- H. Sensitivity -->
+      <section id="sec-sensitivity" class="section-anchor">
+        <h2 class="section-title">
+          <span class="section-number">H.</span>Perceived programme value and sensitivity analysis
+        </h2>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-kicker">Risk and uncertainty</div>
+              <h3 class="card-title">Why the Sensitivity tab exists</h3>
+            </div>
+          </div>
+          <p>
+            Any planning tool relies on assumptions. For STEPS, these include assumptions about:
+          </p>
+          <ul>
+            <li>How many cohorts can realistically be delivered per site;</li>
+            <li>Completion rates by tier;</li>
+            <li>Costs per trainee, per cohort and per hub; and</li>
+            <li>The epidemiological and perceived value of additional trained field epidemiologists.</li>
+          </ul>
+          <p>
+            The <strong>Perceived programme value / Sensitivity</strong> tab allows you to stress-test the results
+            against different plausible values for these assumptions. You can see what happens when:
+          </p>
+          <ul>
+            <li>Perceived programme value is higher or lower than the central estimate;</li>
+            <li>Endorsement or acceptability is stronger or weaker; or</li>
+            <li>Certain benefit components are emphasised over others.</li>
+          </ul>
+          <p class="hint">
+            The goal is not to produce a single “correct” number, but to see whether your preferred scenario remains
+            attractive under a range of reasonable assumptions.
+          </p>
+        </div>
+      </section>
+
+      <!-- I. Policy briefs and prompts -->
+      <section id="sec-briefing" class="section-anchor">
+        <h2 class="section-title">
+          <span class="section-number">I.</span>Policy briefs and Copilot / ChatGPT prompts
+        </h2>
+
+        <div class="card accent">
+          <div class="card-header">
+            <div>
+              <div class="card-kicker">Communication</div>
+              <h3 class="card-title">How STEPS supports serious policy documents</h3>
+            </div>
+            <div class="chip">
+              <span class="chip-label">Output</span>
+              <span class="chip-badge good">Decision-ready</span>
+            </div>
+          </div>
+          <p>
+            The <strong>Copilot / briefing</strong> tab is designed to bridge the gap between technical analysis and
+            the written documents senior policymakers actually read: two-page policy briefs, internal notes and
+            slide-ready summaries.
+          </p>
+          <p>
+            The prompts generated in this tab draw together:
+          </p>
+          <ul>
+            <li>The status-quo narrative (workforce gap and current architecture);</li>
+            <li>Baseline (business-as-usual) parameters and outputs;</li>
+            <li>One or more proposed pathways, typically from the saved scenarios; and</li>
             <li>
-                Williams SG, Fontaine RE, Turcios Ruiz RM, Walke H, Ijaz K, Baggett HC. One Field Epidemiologist
-                per 200,000 Population: Lessons Learned from Implementing a Global Public Health Workforce Target.
-                <em>Health Security</em>. 2020;18(S1):S113–S118. doi:10.1089/hs.2019.0119.
+              Incremental cost–benefit indicators (ΔCost, ΔBenefit, ΔNet and incremental BCR) for the primary pathway
+              versus baseline.
+            </li>
+          </ul>
+          <p class="note">
+            The prompts explicitly ask the AI assistant to write a <strong>serious, implementation-ready policy brief</strong>
+            that follows standard appraisal logic: status quo, government objective and gap, international benchmarks and
+            plausible scale-up pathways that can be implemented in phases.
+          </p>
+          <p class="hint">
+            You should always review, edit and validate any automatically generated text. STEPS makes it easier to
+            structure the argument and get the numbers right, but final responsibility for the brief remains with the
+            policy team.
+          </p>
+        </div>
+      </section>
+
+      <!-- J. Limits and good practice -->
+      <section id="sec-limits" class="section-anchor">
+        <h2 class="section-title">
+          <span class="section-number">J.</span>Assumptions, limitations and good practice
+        </h2>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-kicker">Using STEPS safely</div>
+              <h3 class="card-title">What STEPS does not do</h3>
+            </div>
+          </div>
+          <ul>
+            <li>
+              STEPS does <strong>not</strong> replace detailed workforce modelling or epidemiological simulation. It is
+              a planning-level tool for comparing scenarios under shared assumptions.
             </li>
             <li>
-                National Centre for Disease Control (NCDC). Teaching &amp; Training – One India FETP Roadmap.
-                Ministry of Health and Family Welfare, Government of India. Launched February 2023.
+              STEPS does <strong>not</strong> make recommendations by itself. It organises evidence and assumptions so
+              that decision-makers can judge which pathways are most appropriate.
             </li>
             <li>
-                Jones DS, D&rsquo;Errico M, Resnikoff O, et&nbsp;al. Building Global Epidemiology and Response Capacity
-                with Field Epidemiology Training Programs. <em>Emerging Infectious Diseases</em>. 2017;23(Suppl 1):S158–S165.
+              STEPS does <strong>not</strong> automatically capture all political, institutional or operational
+              constraints. These should be added by the policy team when interpreting the outputs.
+            </li>
+          </ul>
+        </div>
+
+        <div class="card muted">
+          <div class="card-header">
+            <div>
+              <div class="card-kicker">Good practice</div>
+              <h3 class="card-title">Tips for FETP and NCDC users</h3>
+            </div>
+          </div>
+          <ul>
+            <li>
+              <strong>Keep a small set of scenarios.</strong> Focus on a few serious options (for example, baseline plus
+              three pathways) rather than many small variations.
             </li>
             <li>
-                Martin R, Fall IS, Field Epidemiology Training Programs to accelerate public health workforce
-                development and global health security. <em>International Journal of Infectious Diseases</em>.
-                2021;103:423–429.
+              <strong>Document your assumptions.</strong> When presenting results, note key assumptions clearly so that
+              others can understand and challenge them.
             </li>
-        </ol>
-        <p class="small">
-            Numerical examples for India&rsquo;s current number of field epidemiologists and specific cohort plans
-            are based on working assumptions within the STEPS tool and programme reports shared by NCDC and partners,
-            not on a single published source. They are intended to illustrate how STEPS can be used, rather than to
-            state an official Government of India position.
-        </p>
-    </section>
-</main>
+            <li>
+              <strong>Use the baseline consistently.</strong> Always interpret costs and benefits relative to business as
+              usual when speaking to senior decision-makers.
+            </li>
+            <li>
+              <strong>Combine quantitative and qualitative evidence.</strong> STEPS provides quantitative summaries; they
+              should be combined with qualitative knowledge about institutional capacity, political feasibility and
+              equity considerations.
+            </li>
+          </ul>
+          <p class="hint">
+            If you follow these principles, STEPS can act as a shared planning “calculator” across NCDC, FETP partners
+            and development agencies, helping to align expectations and focus resources on scalable, feasible pathways.
+          </p>
+        </div>
+      </section>
+    </main>
+  </div>
 </body>
 </html>
